@@ -76,13 +76,13 @@ export function Pairs({ from, to }: { from?: Color; to?: Color }) {
         </div>
       </section>
 
+      <PeoplePair />
+
       {from && to ? (
         <PairDetail a={from} b={to} />
       ) : (
         <p className="hint">בחרו תא בטבלה כדי לפתוח את הצירוף: מה להשיג בו, ואיפה הוא נשבר.</p>
       )}
-
-      <PeoplePair />
     </div>
   );
 }
