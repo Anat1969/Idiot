@@ -3,8 +3,8 @@ import { Editable } from '../components/Editable';
 import { COLORS } from '../data/starter';
 import { eighths, profileOf } from '../lib/engine';
 import { go } from '../lib/router';
-import { useStore } from '../lib/store';
-import type { Color } from '../lib/types';
+import { groupsOf, useStore } from '../lib/store';
+import type { Color, SharedResult } from '../lib/types';
 
 /**
  * צירופים: לכל זוג צבעים (כולל אותו צבע מול עצמו) שני כיוונים, כי מה שעובד ממני אליו
@@ -67,17 +67,26 @@ export function Pairs({ from, to }: { from?: Color; to?: Color }) {
   );
 }
 
-/** שני אנשים מהמכשיר: הצירוף לפי הצבע הדומיננטי של כל אחד, והיסטוריית האבחונים שלי מולו */
+/** שני אנשים מהמפה הכללית: בוחרים קבוצה (או כולם), ואז שני אנשים מתוכה */
 function PeoplePair() {
-  const people = useStore((s) => s.people);
+  const shared = useStore((s) => s.shared);
+  const groups = useStore((s) => s.groups);
   const readings = useStore((s) => s.readings);
   const lib = useStore((s) => s.library);
+  const [group, setGroup] = useState('');
   const [idA, setIdA] = useState('');
   const [idB, setIdB] = useState('');
-  const a = people.find((p) => p.id === idA);
-  const b = people.find((p) => p.id === idB);
-  const profA = a ? profileOf(a) : undefined;
-  const profB = b ? profileOf(b) : undefined;
+
+  const names = [...new Set([...groups.map((g) => g.name), ...shared.flatMap(groupsOf)])];
+  const inGroup = group ? shared.filter((r) => groupsOf(r).includes(group)) : shared;
+  const a = inGroup.find((r) => r.id === idA);
+  const b = inGroup.find((r) => r.id === idB);
+  const profile = (r: SharedResult) => {
+    const mix = r.mix && COLORS.every((c) => r.mix[c] !== undefined) ? (r.mix as Record<Color, number>) : undefined;
+    return profileOf(r, mix);
+  };
+  const profA = a ? profile(a) : undefined;
+  const profB = b ? profile(b) : undefined;
   const history = [...readings].reverse();
 
   // הצירופים בין שני האנשים: הראשי עם הראשי, ואם מישהו מעורב גם המשני שלו
@@ -92,9 +101,9 @@ function PeoplePair() {
     <label className="pp-pick">
       <span className="label">{label}</span>
       <select value={value} onChange={(e) => set(e.target.value)} aria-label={label}>
-        <option value="">בחרו אדם</option>
-        {people.map((p) => (
-          <option key={p.id} value={p.id}>{p.name}</option>
+        <option value="">בחרו אדם ({inGroup.length})</option>
+        {inGroup.map((r) => (
+          <option key={r.id} value={r.id}>{r.name}</option>
         ))}
       </select>
     </label>
@@ -102,9 +111,18 @@ function PeoplePair() {
 
   return (
     <section className="panel pp">
-      <h2>שני אנשים מהמפה שלכם</h2>
-      <p className="lead">בחרו שני אנשים. הצבע הדומיננטי של כל אחד נקבע לפי המיקום שלו במפה, והצירוף ביניהם מוצג משני הצדדים. מתחת מוצגים האבחונים שלכם לאורך זמן מול האדם השני, כפי שנשמרו במכשיר.</p>
+      <h2>שני אנשים מהמפה הכללית</h2>
+      <p className="lead">בחרו קבוצה, או כולם. אחר כך בחרו שני אנשים מתוכה. הצבע הראשי והמשני של כל אחד נקבעים לפי המיקום במפה, והצירוף ביניהם מוצג משני הצדדים.</p>
       <div className="pp-row">
+        <label className="pp-pick">
+          <span className="label">קבוצה</span>
+          <select value={group} onChange={(e) => (setGroup(e.target.value), setIdA(''), setIdB(''))} aria-label="קבוצה">
+            <option value="">כולם ({shared.length})</option>
+            {names.map((g) => (
+              <option key={g} value={g}>{g} ({shared.filter((r) => groupsOf(r).includes(g)).length})</option>
+            ))}
+          </select>
+        </label>
         {picker(idA, setIdA, 'האדם הראשון')}
         {picker(idB, setIdB, 'האדם השני')}
       </div>
@@ -123,10 +141,10 @@ function PeoplePair() {
           ))}
         </>
       ) : (
-        <p className="hint">בחרו שני אנשים כדי לראות את הצירוף ביניהם.</p>
+        <p className="hint">{inGroup.length < 2 ? 'בקבוצה הזו פחות משני אנשים. בחרו קבוצה אחרת או כולם.' : 'בחרו שני אנשים כדי לראות את הצירוף ביניהם.'}</p>
       )}
 
-      {b && (
+      {b && profB && (
         <>
           <h3>האבחונים שלי לאורך זמן מול {b.name}</h3>
           {history.length === 0 ? (
@@ -135,11 +153,11 @@ function PeoplePair() {
             <ol className="pp-history">
               {history.map((r) => {
                 const mine = profileOf(r, r.mix);
-                const pair = lib.pairs[`${mine.main}-${profB!.main}`];
+                const pair = lib.pairs[`${mine.main}-${profB.main}`];
                 return (
                   <li key={r.at} className={`pp-item tone-${mine.main}`}>
                     <span className="label">{new Date(r.at).toLocaleDateString('he-IL')}</span>
-                    <span>אני: {lib.profiles[mine.main].name} {eighths(mine.shares[mine.main])}{mine.mixed ? `, מעורב עם ${lib.profiles[mine.second].name}` : ''} · {b.name}: {lib.profiles[profB!.main].name}</span>
+                    <span>אני: {lib.profiles[mine.main].name} {eighths(mine.shares[mine.main])}{mine.mixed ? `, מעורב עם ${lib.profiles[mine.second].name}` : ''} · {b.name}: {lib.profiles[profB.main].name}</span>
                     <b>{pair.title}</b>
                   </li>
                 );
@@ -151,6 +169,7 @@ function PeoplePair() {
     </section>
   );
 }
+
 
 function PairDetail({ a, b }: { a: Color; b: Color }) {
   const lib = useStore((s) => s.library);
