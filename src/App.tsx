@@ -13,6 +13,7 @@ import { People } from './pages/People';
 import { Team } from './pages/Team';
 import { SharedMap } from './pages/SharedMap';
 import { Roles } from './pages/Roles';
+import { Pairs } from './pages/Pairs';
 import { loadShared } from './lib/shared';
 
 const TITLES: Record<string, string> = {
@@ -24,6 +25,7 @@ const TITLES: Record<string, string> = {
   team: 'צוות · מוקף',
   map: 'המפה הכללית · מוקף',
   roles: 'תפקידים · מוקף',
+  pairs: 'צירופי צבעים · מוקף',
 };
 
 export function App() {
@@ -39,7 +41,7 @@ export function App() {
   useEffect(() => {
     document.title = TITLES[route.page];
     window.scrollTo({ top: 0 });
-  }, [route.page, 'id' in route ? route.id : '', 'color' in route ? route.color : '']);
+  }, [route.page, 'id' in route ? route.id : '', 'color' in route ? route.color : '', 'from' in route ? route.from : '', 'to' in route ? route.to : '']);
 
   const key = JSON.stringify({ ...route, goal: undefined });
 
@@ -73,6 +75,7 @@ export function App() {
           {route.page === 'team' && <Team id={route.id} />}
           {route.page === 'map' && <SharedMap group={route.group} />}
           {route.page === 'roles' && <Roles id={route.id} />}
+          {route.page === 'pairs' && <Pairs from={route.from} to={route.to} />}
         </motion.div>
       </main>
       <footer className="foot">

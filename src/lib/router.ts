@@ -9,7 +9,8 @@ export type Route =
   | { page: 'meet'; id?: string; goal?: GoalKey }
   | { page: 'team'; id?: string }
   | { page: 'map'; group?: string }
-  | { page: 'roles'; id?: string };
+  | { page: 'roles'; id?: string }
+  | { page: 'pairs'; from?: Color; to?: Color };
 
 const COLORS = ['red', 'yellow', 'green', 'blue'];
 const GOALS = ['persuade', 'ask', 'feedback', 'conflict', 'delegate'];
@@ -31,6 +32,8 @@ export function parse(hash: string): Route {
       return { page: 'map', group: b || undefined };
     case 'roles':
       return { page: 'roles', id: b || undefined };
+    case 'pairs':
+      return { page: 'pairs', from: COLORS.includes(b) ? (b as Color) : undefined, to: COLORS.includes(c) ? (c as Color) : undefined };
     default:
       return { page: 'home' };
   }

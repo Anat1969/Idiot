@@ -621,3 +621,17 @@ input:not([type]), input[type='text'], textarea, .tag, .linkish { border-radius:
 @keyframes analyzing { 50% { opacity: .55; } }
 .how ol { margin: 8px 0; padding-inline-start: 20px; display: grid; gap: 6px; line-height: 1.55; }
 .role-card.on .custom-tag { color: rgba(255,255,255,.8); }
+
+/* צירופים: טבלת 4x4 בלי פינות מעוגלות */
+.pair-matrix { display: grid; grid-template-columns: minmax(90px, 0.8fr) repeat(4, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); }
+.pm-corner, .pm-head { display: flex; align-items: center; justify-content: center; padding: 10px 6px; font: 500 12px/1.3 var(--mono, monospace); color: var(--ink-2); background: rgba(255,255,255,.5); }
+.pm-row { display: contents; }
+.pm-cell { all: unset; box-sizing: border-box; cursor: pointer; padding: 14px 10px; min-height: 64px; border: 1px solid var(--line); background: var(--c-soft, rgba(255,255,255,.6)); text-align: center; }
+.pm-cell b { font-size: 14px; line-height: 1.35; }
+.pm-cell:hover, .pm-cell:focus-visible { outline: 2px solid var(--c, var(--ink)); outline-offset: -2px; }
+.pm-cell.active { background: var(--c, var(--ink)); color: #fff; }
+.pair-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+.pair-side { min-width: 0; }
+.pair-side h4 { margin: 16px 0 4px; }
+.pair-side ul { margin: 0; padding-inline-start: 1.2em; }
+@media (max-width: 900px) { .pair-sides { grid-template-columns: minmax(0, 1fr); } }
