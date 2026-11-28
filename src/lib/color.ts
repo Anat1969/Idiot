@@ -55,3 +55,43 @@ export function mixCss(a: Color, b: Color, t = 0.5, soft = 0) {
 /** צבע בודד בגוון רך, לרקע */
 export const softCss = (c: Color, soft = 0.8) => css(mix(HEX[c], [255, 255, 255], soft));
 export const solidCss = (c: Color) => css(HEX[c]);
+
+const INK: RGB = [23, 24, 27];
+const WHITE: RGB = [255, 255, 255];
+const lum = ([r, g, b]: RGB) => {
+  const f = (v: number) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+};
+const contrast = (a: RGB, b: RGB) => {
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+const parse = (c: string): RGB => (c.match(/\d+(\.\d+)?/g) ?? ['0', '0', '0']).slice(0, 3).map(Number) as RGB;
+
+/**
+ * צבע טקסט שקריא על הרקע הנתון: לבן או כהה, לפי היחס הגבוה יותר (WCAG).
+ * מקבל מחרוזת rgb(...) כמו שהפונקציות בקובץ מחזירות.
+ */
+export function textOn(bg: string): string {
+  const c = parse(bg);
+  return contrast(c, WHITE) >= contrast(c, INK) ? '#ffffff' : '#17181b';
+}
+
+/**
+ * רקע וטקסט שקריאים יחד (לפחות 4.5:1, AA לטקסט רגיל). אם הרקע בגבול, מכהים או מבהיר
+ * אותו עד שהטקסט נקרא. מחזיר את הרקע המתוקן ואת צבע הטקסט.
+ */
+export function readable(bg: string): { bg: string; fg: string } {
+  const c = parse(bg);
+  const fgFor = (x: RGB) => (contrast(x, WHITE) >= contrast(x, INK) ? WHITE : INK);
+  const at = (t: number, toward: RGB) => css(mix(c, toward, t) as RGB);
+  if (contrast(c, fgFor(c)) >= 4.5) return { bg, fg: css(fgFor(c)) };
+  // בדיקה לשני הכיוונים: הכהיה לשחור-כהה (טקסט לבן) או הבהרה ללבן (טקסט כהה), הקרוב ביותר לצבע המקורי
+  for (let t = 0.01; t <= 1; t += 0.01) {
+    const dark = mix(c, INK, t) as RGB;
+    if (contrast(dark, WHITE) >= 4.6) return { bg: css(dark), fg: '#ffffff' };
+    const light = mix(c, WHITE, t) as RGB;
+    if (contrast(light, INK) >= 4.6) return { bg: css(light), fg: '#17181b' };
+  }
+  return { bg: at(1, INK), fg: '#ffffff' };
+}

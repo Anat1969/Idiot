@@ -1,11 +1,27 @@
 import { useState } from 'react';
 import { Editable } from '../components/Editable';
 import { COLORS } from '../data/starter';
-import { mixCss, softCss, solidCss, toneStyle } from '../lib/color';
+import { blend, mixCss, readable, softCss, solidCss } from '../lib/color';
 import { eighths, profileOf } from '../lib/engine';
 import { go } from '../lib/router';
 import { groupsOf, useStore } from '../lib/store';
 import type { Color, Point, Reading, SharedResult } from '../lib/types';
+
+/** תג של צבע: רקע וטקסט שקריאים יחד */
+const colorChip = (c: Color) => {
+  const r = readable(solidCss(c));
+  return { background: r.bg, color: r.fg, borderColor: r.bg };
+};
+/** תג של אדם: הצבע לפי המיקום שלו במפה, עם טקסט קריא */
+const personChip = (p: Point) => {
+  const r = readable(blend(p).c);
+  return { background: r.bg, color: r.fg, borderColor: r.bg };
+};
+/** תא בטבלה: צבע ביניים של שתי השורות, עם טקסט קריא */
+const cellStyle = (a: Color, b: Color) => {
+  const r = readable(mixCss(a, b, 0.5));
+  return { background: r.bg, color: r.fg, outlineColor: r.bg };
+};
 
 /**
  * צירופים: לכל זוג צבעים (כולל אותו צבע מול עצמו) שני כיוונים, כי מה שעובד ממני אליו
@@ -30,13 +46,13 @@ export function Pairs({ from, to }: { from?: Color; to?: Color }) {
           <div className="pm-corner" role="columnheader">אני / הוא</div>
           {COLORS.map((c) => (
             <div key={`h-${c}`} className="pm-head" role="columnheader" style={{ background: softCss(c, 0.55) }}>
-              <span className="chip" style={{ background: solidCss(c), color: '#fff', borderColor: solidCss(c) }}>{name(c)}</span>
+              <span className="chip" style={colorChip(c)}>{name(c)}</span>
             </div>
           ))}
           {COLORS.map((a) => (
             <div key={`r-${a}`} className="pm-row" role="row">
               <div className="pm-head" role="rowheader" style={{ background: softCss(a, 0.55) }}>
-                <span className="chip" style={{ background: solidCss(a), color: '#fff', borderColor: solidCss(a) }}>{name(a)}</span>
+                <span className="chip" style={colorChip(a)}>{name(a)}</span>
               </div>
               {COLORS.map((b) => {
                 const active = from === a && to === b;
@@ -46,7 +62,7 @@ export function Pairs({ from, to }: { from?: Color; to?: Color }) {
                     type="button"
                     role="cell"
                     className={`pm-cell ${active ? 'active' : ''}`}
-                    style={{ background: mixCss(a, b, 0.5), outlineColor: mixCss(a, b, 0.5) }}
+                    style={cellStyle(a, b)}
                     aria-pressed={active}
                     onClick={() => select(a, b)}
                   >
@@ -149,8 +165,8 @@ function PeoplePair() {
       {profA && profB && a && b ? (
         <>
           <div className="pp-people">
-            <span className="person-chip" style={toneStyle(a.pos)}>{a.name}</span>
-            <span className="person-chip" style={toneStyle(b.pos)}>{b.name}</span>
+            <span className="person-chip" style={personChip(a.pos)}>{a.name}</span>
+            <span className="person-chip" style={personChip(b.pos)}>{b.name}</span>
           </div>
           <p className="hint">
             {a.name}: {lib.profiles[profA.main].name} {eighths(profA.shares[profA.main])}
@@ -188,7 +204,7 @@ function History({ readings, other, otherName }: { readings: Reading[]; other: C
         const mine = profileOf(r, r.mix);
         const pair = lib.pairs[`${mine.main}-${other}`];
         return (
-          <li key={r.at} className="pp-item" style={toneStyle(r)}>
+          <li key={r.at} className="pp-item" style={personChip(r)}>
             <span className="label">{new Date(r.at).toLocaleDateString('he-IL')}</span>
             <span>
               אני: {lib.profiles[mine.main].name} {eighths(mine.shares[mine.main])}
@@ -219,7 +235,7 @@ function PairDetail({ a, b }: { a: Color; b: Color }) {
             className="panel pair-side"
             style={{ background: `linear-gradient(to left, ${softCss(me, 0.7)}, ${softCss(them, 0.7)})`, borderInlineStartColor: solidCss(me) }}
           >
-            <span className="chip" style={{ background: solidCss(me), color: '#fff', borderColor: solidCss(me) }}>
+            <span className="chip" style={colorChip(me)}>
               {same ? 'שני אנשים מאותו צבע' : `מהצד של ${lib.profiles[me].name} אל ${lib.profiles[them].name}`}
             </span>
             <Editable section="pairs" item={key} field="title" value={pair.title} as="h3" />
@@ -245,7 +261,7 @@ function PairSecondary({ a, b }: { a: Color; b: Color }) {
   const pair = lib.pairs[`${a}-${b}`];
   return (
     <article className="panel pair-side" style={{ background: `linear-gradient(to left, ${softCss(a, 0.7)}, ${softCss(b, 0.7)})`, borderInlineStartColor: solidCss(a) }}>
-      <span className="chip" style={{ background: solidCss(a), color: '#fff', borderColor: solidCss(a) }}>
+      <span className="chip" style={colorChip(a)}>
         צירוף משני: {lib.profiles[a].name} אל {lib.profiles[b].name}
       </span>
       <h3>{pair.title}</h3>
