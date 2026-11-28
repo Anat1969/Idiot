@@ -646,3 +646,8 @@ input:not([type]), input[type='text'], textarea, .tag, .linkish { border-radius:
 .pp-pick select { border-radius: 0; padding: 8px; border: 1px solid var(--line); background: #fff; font: inherit; }
 .pp-history { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .pp-item { display: grid; gap: 2px; padding: 10px 12px; border-inline-start: 6px solid var(--ink); }
+
+/* אדם בצבע ביניים: הגוון לפי המיקום שלו במפה, כמו בנקודות */
+.pp-people { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+.person-chip { display: inline-block; padding: 4px 10px; border: 1px solid var(--c); background: var(--c); color: #fff; font-weight: 600; }
+.pp-item { background: var(--c-soft); border-inline-start-color: var(--c-deep); }

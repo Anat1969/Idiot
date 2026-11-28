@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Editable } from '../components/Editable';
 import { COLORS } from '../data/starter';
-import { mixCss, softCss, solidCss } from '../lib/color';
+import { mixCss, softCss, solidCss, toneStyle } from '../lib/color';
 import { eighths, profileOf } from '../lib/engine';
 import { go } from '../lib/router';
 import { groupsOf, useStore } from '../lib/store';
@@ -148,6 +148,10 @@ function PeoplePair() {
 
       {profA && profB && a && b ? (
         <>
+          <div className="pp-people">
+            <span className="person-chip" style={toneStyle(a.pos)}>{a.name}</span>
+            <span className="person-chip" style={toneStyle(b.pos)}>{b.name}</span>
+          </div>
           <p className="hint">
             {a.name}: {lib.profiles[profA.main].name} {eighths(profA.shares[profA.main])}
             {profA.mixed ? ` ו${lib.profiles[profA.second].name} ${eighths(profA.shares[profA.second])}, מעורב` : ''}.
@@ -184,7 +188,7 @@ function History({ readings, other, otherName }: { readings: Reading[]; other: C
         const mine = profileOf(r, r.mix);
         const pair = lib.pairs[`${mine.main}-${other}`];
         return (
-          <li key={r.at} className="pp-item" style={{ borderInlineStartColor: solidCss(mine.main), background: mixCss(mine.main, other, 0.5, 0.82) }}>
+          <li key={r.at} className="pp-item" style={toneStyle(r)}>
             <span className="label">{new Date(r.at).toLocaleDateString('he-IL')}</span>
             <span>
               אני: {lib.profiles[mine.main].name} {eighths(mine.shares[mine.main])}
