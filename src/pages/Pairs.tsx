@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { Editable } from '../components/Editable';
 import { COLORS } from '../data/starter';
+import { colorAt } from '../lib/engine';
 import { go } from '../lib/router';
 import { useStore } from '../lib/store';
 import type { Color } from '../lib/types';
@@ -59,7 +61,78 @@ export function Pairs({ from, to }: { from?: Color; to?: Color }) {
       ) : (
         <p className="hint">בחרו תא בטבלה כדי לפתוח את הצירוף: מה להשיג בו, ואיפה הוא נשבר.</p>
       )}
+
+      <PeoplePair />
     </div>
+  );
+}
+
+/** שני אנשים מהמכשיר: הצירוף לפי הצבע הדומיננטי של כל אחד, והיסטוריית האבחונים שלי מולו */
+function PeoplePair() {
+  const people = useStore((s) => s.people);
+  const readings = useStore((s) => s.readings);
+  const lib = useStore((s) => s.library);
+  const [idA, setIdA] = useState('');
+  const [idB, setIdB] = useState('');
+  const a = people.find((p) => p.id === idA);
+  const b = people.find((p) => p.id === idB);
+  const colorA = a ? colorAt(a) : undefined;
+  const colorB = b ? colorAt(b) : undefined;
+  const history = [...readings].reverse();
+
+  const picker = (value: string, set: (v: string) => void, label: string) => (
+    <label className="pp-pick">
+      <span className="label">{label}</span>
+      <select value={value} onChange={(e) => set(e.target.value)} aria-label={label}>
+        <option value="">בחרו אדם</option>
+        {people.map((p) => (
+          <option key={p.id} value={p.id}>{p.name}</option>
+        ))}
+      </select>
+    </label>
+  );
+
+  return (
+    <section className="panel pp">
+      <h2>שני אנשים מהמפה שלכם</h2>
+      <p className="lead">בחרו שני אנשים. הצבע הדומיננטי של כל אחד נקבע לפי המיקום שלו במפה, והצירוף ביניהם מוצג משני הצדדים. מתחת מוצגים האבחונים שלכם לאורך זמן מול האדם השני, כפי שנשמרו במכשיר.</p>
+      <div className="pp-row">
+        {picker(idA, setIdA, 'האדם הראשון')}
+        {picker(idB, setIdB, 'האדם השני')}
+      </div>
+
+      {colorA && colorB ? (
+        <>
+          <p className="hint">{a!.name} נקבע כ{lib.profiles[colorA].name}, ו{b!.name} כ{lib.profiles[colorB].name}.</p>
+          <PairDetail a={colorA} b={colorB} />
+        </>
+      ) : (
+        <p className="hint">בחרו שני אנשים כדי לראות את הצירוף ביניהם.</p>
+      )}
+
+      {b && (
+        <>
+          <h3>האבחונים שלי לאורך זמן מול {b.name}</h3>
+          {history.length === 0 ? (
+            <p className="hint">אין אבחונים שמורים במכשיר. אחרי אבחון שלכם יופיע כאן הצירוף בכל תאריך.</p>
+          ) : (
+            <ol className="pp-history">
+              {history.map((r) => {
+                const mine = colorAt(r);
+                const pair = lib.pairs[`${mine}-${colorB!}`];
+                return (
+                  <li key={r.at} className={`pp-item tone-${mine}`}>
+                    <span className="label">{new Date(r.at).toLocaleDateString('he-IL')}</span>
+                    <span>אני: {lib.profiles[mine].name} · {b.name}: {lib.profiles[colorB!].name}</span>
+                    <b>{pair.title}</b>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </>
+      )}
+    </section>
   );
 }
 

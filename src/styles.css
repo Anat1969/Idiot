@@ -635,3 +635,11 @@ input:not([type]), input[type='text'], textarea, .tag, .linkish { border-radius:
 .pair-side h4 { margin: 16px 0 4px; }
 .pair-side ul { margin: 0; padding-inline-start: 1.2em; }
 @media (max-width: 900px) { .pair-sides { grid-template-columns: minmax(0, 1fr); } }
+
+/* שני אנשים וציר הזמן של הצירוף */
+.pp { margin-top: 18px; }
+.pp-row { display: flex; gap: 14px; flex-wrap: wrap; margin: 10px 0 14px; }
+.pp-pick { display: grid; gap: 4px; min-width: 200px; flex: 1; }
+.pp-pick select { border-radius: 0; padding: 8px; border: 1px solid var(--line); background: #fff; font: inherit; }
+.pp-history { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.pp-item { display: grid; gap: 2px; padding: 10px 12px; border-inline-start: 4px solid var(--c, var(--ink)); background: rgba(255,255,255,.5); }
