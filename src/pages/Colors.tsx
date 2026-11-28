@@ -29,6 +29,7 @@ export function Colors({ color }: { color?: Color }) {
           </motion.div>
         ))}
       </nav>
+      <p className="hint"><a href="#/pairs">כל הצירופים: איך כל שני צבעים מתחברים, איפה זה עובד, ואיפה זה נשבר</a></p>
       {color ? <ColorDetail color={color} key={color} /> : <p className="hint">בחרו צבע כדי לפתוח את הפרופיל המלא: איך מזהים, איך מדברים, ומה קורה תחת לחץ.</p>}
     </div>
   );

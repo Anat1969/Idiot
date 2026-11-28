@@ -148,3 +148,24 @@ export function frictionLabel(v: number) {
   if (v < 70) return 'דורש תרגום';
   return 'הפכים';
 }
+
+/** מתחת לפער הזה בין שני הצבעים הראשונים, האדם מסומן כמעורב */
+export const MIXED_GAP = 0.2;
+
+/** חלק כל צבע לפי המיקום: אותו משקל שמשמש את הצבע במפה (blend), מנורמל לסכום 1 */
+export function sharesAt(p: Point): Record<Color, number> {
+  const colors = Object.keys(CORNER) as Color[];
+  const w = colors.map((c) => Math.max(0, 1 - Math.hypot(p.x - CORNER[c].x, p.y - CORNER[c].y) / 2.4) ** 3);
+  const sum = w.reduce((a, b) => a + b, 0) || 1;
+  return Object.fromEntries(colors.map((c, i) => [c, w[i] / sum])) as Record<Color, number>;
+}
+
+/** הצבע הראשי והמשני, והאם האדם מעורב. mix מאבחון שלכם, ואחרת מחושב מהמיקום */
+export function profileOf(p: Point, mix?: Record<Color, number>) {
+  const shares = mix ?? sharesAt(p);
+  const [[main, s1], [second, s2]] = (Object.entries(shares) as [Color, number][]).sort((a, b) => b[1] - a[1]);
+  return { main, second, shares, mixed: s1 - s2 < MIXED_GAP };
+}
+
+/** חלק כשבר מ-8, כמו 5/8 */
+export const eighths = (s: number) => `${Math.round(s * 8)}/8`;
