@@ -45,3 +45,13 @@ export function coords(p: Point) {
     i: `בולטות ${i}%`,
   };
 }
+
+/** צבע ביניים בין שני צבעי DISC. t=0 צבע א, t=1 צבע ב. soft מבהיר לרקע */
+export function mixCss(a: Color, b: Color, t = 0.5, soft = 0) {
+  const c = mix(HEX[a], HEX[b], t);
+  return css(soft ? mix(c, [255, 255, 255], soft) : c);
+}
+
+/** צבע בודד בגוון רך, לרקע */
+export const softCss = (c: Color, soft = 0.8) => css(mix(HEX[c], [255, 255, 255], soft));
+export const solidCss = (c: Color) => css(HEX[c]);
